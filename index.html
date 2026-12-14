@@ -8,6 +8,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/exporters/GLTFExporter.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/MTLLoader.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -111,7 +112,7 @@
         <div>
           <span class="text-xs font-bold uppercase text-indigo-400">Paso 2 de 3</span>
           <h2 class="text-xl font-extrabold text-white">Sube el modelo 3D (Se vincula solo al QR)</h2>
-          <p class="text-xs text-slate-400 mt-1">Exporta desde Fusion 360 como <span class="mono text-sky-300">.3MF</span>, <span class="mono text-sky-300">.GLB</span> o <span class="mono text-sky-300">.OBJ</span>. Se empaqueta automáticamente para abrir directo al escanear el QR.</p>
+          <p class="text-xs text-slate-400 mt-1">Sube <span class="mono text-sky-300">.3MF</span>, <span class="mono text-sky-300">.GLB</span> o <span class="mono text-sky-300">.OBJ + .MTL</span>. El modelo se convierte a GLB para conservar sus materiales y se vincula al QR.</p>
         </div>
       </div>
 
@@ -132,6 +133,7 @@
             <div id="lbl-model-stats" class="mono text-[11px] text-emerald-300 bg-emerald-950/50 border border-emerald-500/30 p-2.5 rounded-lg">
               ✅ Modelo listo y vinculado al QR.
             </div>
+            <button id="btn-download-glb" class="hidden w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 font-bold text-white">⬇ Descargar modelo convertido (.GLB)</button>
             <div class="flex gap-2">
               <button id="btn-flip-zup" class="flex-1 py-2 rounded-xl bg-slate-800 border border-slate-700 font-bold">Voltear Z-Up</button>
               <button id="btn-reset-3d" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-bold">Centrar</button>
@@ -260,7 +262,7 @@
       step: 1, blueprintImg: null, blueprintName: 'Plano_Ejemplo.pdf', pdfDoc: null,
       anchor: { x: 0.15, y: 0.80, size: 0.16 }, qr: { x: 0.86, y: 0.18, size: 0.15 },
       draggingCode: null, modelScale: 1, modelRotZ: 0, zUp: false,
-      embeddedPayload: '', remoteModelUrl: '',
+      embeddedPayload: '', remoteModelUrl: '', glbObjectUrl: '', glbOutputName: 'Pieza_Demo.glb',
       arOpen: false, arLocked: false, arSim: false, arFound: false, arLostFrames: 0,
       arPos: { x: 0.5, y: 0.55, pxSize: 130 }, pose: { x: 0, y: 0, yaw: 0, pitch: 0.35, scale: 1 }
     };
@@ -296,25 +298,31 @@
         const pos = n.geometry.attributes.position;
         if (!pos) return;
         const idx = n.geometry.index;
-        const mat = Array.isArray(n.material) ? n.material[0] : n.material;
-        const color = mat && mat.color ? mat.color.getHex() : 0x38bdf8;
         const m4 = n.matrixWorld;
         const vTmp = new THREE.Vector3();
+        const groups = n.geometry.groups && n.geometry.groups.length
+          ? n.geometry.groups
+          : [{ start: 0, count: idx ? idx.count : pos.count, materialIndex: 0 }];
 
-        const triCount = idx ? Math.floor(idx.count / 3) : Math.floor(pos.count / 3);
-        const vertsList = [];
-        for (let t = 0; t < triCount; t += stepStride) {
-          for (let k = 0; k < 3; k++) {
-            const vi = idx ? idx.getX(t * 3 + k) : (t * 3 + k);
-            vTmp.fromBufferAttribute(pos, vi).applyMatrix4(m4);
-            vertsList.push(
-              Math.max(-32767, Math.min(32767, Math.round(vTmp.x * 1500))),
-              Math.max(-32767, Math.min(32767, Math.round(vTmp.y * 1500))),
-              Math.max(-32767, Math.min(32767, Math.round(vTmp.z * 1500)))
-            );
+        groups.forEach((group) => {
+          const mat = Array.isArray(n.material) ? n.material[group.materialIndex] : n.material;
+          const color = mat && mat.color ? mat.color.getHex() : 0x38bdf8;
+          const firstTri = Math.floor(group.start / 3);
+          const lastTri = Math.floor((group.start + group.count) / 3);
+          const vertsList = [];
+          for (let t = firstTri; t < lastTri; t += stepStride) {
+            for (let k = 0; k < 3; k++) {
+              const vi = idx ? idx.getX(t * 3 + k) : (t * 3 + k);
+              vTmp.fromBufferAttribute(pos, vi).applyMatrix4(m4);
+              vertsList.push(
+                Math.max(-32767, Math.min(32767, Math.round(vTmp.x * 1500))),
+                Math.max(-32767, Math.min(32767, Math.round(vTmp.y * 1500))),
+                Math.max(-32767, Math.min(32767, Math.round(vTmp.z * 1500)))
+              );
+            }
           }
-        }
-        if (vertsList.length) meshes.push({ color, qVerts: new Int16Array(vertsList) });
+          if (vertsList.length) meshes.push({ color, qVerts: new Int16Array(vertsList) });
+        });
       });
 
       let totalBytes = 2;
@@ -537,6 +545,55 @@
       renderSheet();
     });
 
+    function exportSceneToGLB(scene) {
+      return new Promise((resolve, reject) => {
+        try {
+          new THREE.GLTFExporter().parse(scene, (result) => {
+            if (result instanceof ArrayBuffer) resolve(result);
+            else reject(new Error('El exportador no devolvió un archivo GLB binario.'));
+          }, reject, { binary: true, onlyVisible: true });
+        } catch (error) { reject(error); }
+      });
+    }
+
+    function parseGLB(arrayBuffer) {
+      return new Promise((resolve, reject) => {
+        new THREE.GLTFLoader().parse(arrayBuffer, '', resolve, reject);
+      });
+    }
+
+    async function convertUploadToGLBAndMount(raw, sourceName, offerDownload = true) {
+      const badge = document.getElementById('badge-sync');
+      const stats = document.getElementById('lbl-model-stats');
+      const downloadButton = document.getElementById('btn-download-glb');
+      downloadButton.classList.add('hidden');
+      badge.textContent = '⏳ Convirtiendo modelo a GLB...';
+      stats.textContent = 'Convirtiendo geometría, colores y materiales a GLB…';
+      try {
+        const normalized = prepareModel(raw.clone());
+        const glbBuffer = await exportSceneToGLB(normalized);
+        const glbBlob = new Blob([glbBuffer], { type: 'model/gltf-binary' });
+        if (app.glbObjectUrl) URL.revokeObjectURL(app.glbObjectUrl);
+        app.glbObjectUrl = URL.createObjectURL(glbBlob);
+        app.glbOutputName = `${(sourceName || 'Pieza_Demo').replace(/\.[^.]+$/, '')}.glb`;
+        document.getElementById('lbl-model-name').textContent = app.glbOutputName;
+        if (offerDownload) downloadButton.classList.remove('hidden');
+        const converted = await parseGLB(glbBuffer);
+        const linked = await mountAndAutoLink(converted.scene);
+        if (offerDownload) {
+          const sizeKb = (glbBlob.size / 1024).toFixed(1);
+          stats.textContent = linked
+            ? `✅ Convertido a GLB (${sizeKb} KB). Modelo vinculado al QR.`
+            : `✅ GLB creado (${sizeKb} KB), pero no se pudo vincular al QR. Descárgalo y prueba un modelo más liviano.`;
+        }
+      } catch (error) {
+        console.error('Error convirtiendo modelo a GLB:', error);
+        badge.textContent = '⚠️ No se pudo convertir el modelo';
+        stats.textContent = '⚠️ Revisa que el modelo y sus archivos .MTL/texturas estén completos.';
+        notify('No se pudo convertir el modelo a GLB.');
+      }
+    }
+
     let previewScene, previewCam, previewRenderer, previewControls, previewGroup, arScene, arCam, arRenderer, arGroup, currentRaw;
 
     function makeDemoModel() {
@@ -614,7 +671,12 @@
       const wrap = new THREE.Group();
       raw.position.set(-center.x, -box.min.y, -center.z);
       wrap.add(raw); wrap.scale.setScalar(s);
-      wrap.traverse(n => { if (n.isMesh) { if (!n.geometry.attributes.normal) n.geometry.computeVertexNormals(); n.material.side = THREE.DoubleSide; } });
+      wrap.traverse(n => {
+        if (!n.isMesh) return;
+        if (!n.geometry.attributes.normal) n.geometry.computeVertexNormals();
+        const materials = Array.isArray(n.material) ? n.material : [n.material];
+        materials.forEach(material => { if (material) material.side = THREE.DoubleSide; });
+      });
       return wrap;
     }
 
@@ -638,7 +700,7 @@
           badge.textContent = '✅ Incrustado en QR';
           stats.textContent = `✅ Modelo guardado directo en el QR (${(comp.length / 1024).toFixed(1)} KB).`;
           if (qrHealth) qrHealth.textContent = '✅ Modelo incrustado dentro del QR. Escanea directo con el celular.';
-          renderSheet(); return;
+          renderSheet(); return true;
         }
       }
 
@@ -651,9 +713,11 @@
         stats.textContent = `✅ Pieza vinculada automáticamente al QR (${(fullComp.length / 1024).toFixed(1)} KB).`;
         if (qrHealth) qrHealth.textContent = '✅ Modelo vinculado en nube + QR. Escanea directo con el celular.';
         renderSheet();
+        return true;
       } else {
         badge.textContent = '⚠️ Error de conexión';
         stats.textContent = '⚠️ No se pudo subir el modelo pesado. Intenta con una pieza más liviana.';
+        return false;
       }
     }
 
@@ -681,7 +745,7 @@
       arScene.add(new THREE.HemisphereLight(0xffffff, 0x475569, 1.6));
       arGroup = new THREE.Group(); arScene.add(arGroup);
 
-      mountAndAutoLink(makeDemoModel());
+      convertUploadToGLBAndMount(makeDemoModel(), 'Pieza_Demo.glb', false);
       (function loop() {
         requestAnimationFrame(loop);
         if (!app.arOpen) { previewControls.update(); previewRenderer.render(previewScene, previewCam); }
@@ -695,19 +759,25 @@
       const glb = files.find(f => /\.(glb|gltf)$/i.test(f.name));
       const obj = files.find(f => /\.obj$/i.test(f.name));
       const mtl = files.find(f => /\.mtl$/i.test(f.name));
-      if (f3mf) { document.getElementById('lbl-model-name').textContent = f3mf.name; await mountAndAutoLink(await load3MFFile(f3mf)); }
-      else if (glb) new THREE.GLTFLoader().load(URL.createObjectURL(glb), async g => { document.getElementById('lbl-model-name').textContent = glb.name; await mountAndAutoLink(g.scene); });
+      if (f3mf) await convertUploadToGLBAndMount(await load3MFFile(f3mf), f3mf.name);
+      else if (glb) new THREE.GLTFLoader().load(URL.createObjectURL(glb), async g => { await convertUploadToGLBAndMount(g.scene, glb.name); }, undefined, () => notify('No se pudo abrir el GLB/GLTF.'));
       else if (obj) {
         const loader = new THREE.OBJLoader();
         if (mtl) {
           new THREE.MTLLoader().load(URL.createObjectURL(mtl), mats => {
             mats.preload(); loader.setMaterials(mats);
-            loader.load(URL.createObjectURL(obj), async o => { document.getElementById('lbl-model-name').textContent = obj.name; await mountAndAutoLink(o); });
+            loader.load(URL.createObjectURL(obj), async o => { await convertUploadToGLBAndMount(o, obj.name); }, undefined, () => notify('No se pudo abrir el OBJ.'));
           });
         } else {
-          loader.load(URL.createObjectURL(obj), async o => { document.getElementById('lbl-model-name').textContent = obj.name; await mountAndAutoLink(o); });
+          loader.load(URL.createObjectURL(obj), async o => { await convertUploadToGLBAndMount(o, obj.name); }, undefined, () => notify('OBJ cargado sin MTL: se usarán materiales predeterminados.'));
         }
       }
+    });
+
+    document.getElementById('btn-download-glb').addEventListener('click', () => {
+      if (!app.glbObjectUrl) return;
+      const link = document.createElement('a');
+      link.href = app.glbObjectUrl; link.download = app.glbOutputName; link.click();
     });
 
     document.getElementById('rng-3d-scale').addEventListener('input', e => { app.modelScale = +e.target.value; previewGroup.scale.setScalar(app.modelScale); document.getElementById('val-3d-scale').textContent = app.modelScale.toFixed(2) + 'x'; renderSheet(); });
