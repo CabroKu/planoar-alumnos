@@ -553,7 +553,7 @@
           new THREE.GLTFExporter().parse(scene, (result) => {
             if (result instanceof ArrayBuffer) resolve(result);
             else reject(new Error('El exportador no devolvió un archivo GLB binario.'));
-          }, reject, { binary: true, onlyVisible: true });
+          }, { binary: true, onlyVisible: true });
         } catch (error) { reject(error); }
       });
     }
