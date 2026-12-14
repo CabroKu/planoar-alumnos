@@ -1,0 +1,909 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="es"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;PlanoAR Express — Visor 3D Automático en QR&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/OBJLoader.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/MTLLoader.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body { font-family: 'Plus Jakarta Sans', sans-serif; background: #090d16; color: #f8fafc; overflow-x: hidden; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mono { font-family: 'JetBrains Mono', monospace; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.panel { background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(148, 163, 184, 0.2); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.step-pill.active { background: linear-gradient(135deg, #0284c7, #4f46e5); color: #fff; border-color: transparent; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.step-pill.done { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>@media print {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>body * { visibility: hidden !important; }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>#print-area, #print-area * { visibility: visible !important; }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>#print-area { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; display: flex !important; align-items: center !important; justify-content: center !important; background: #fff !important; z-index: 99999 !important; }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>#sheet-canvas { max-width: 100% !important; max-height: 100% !important; }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>@page { size: landscape; margin: 5mm; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body class="min-h-screen flex flex-col select-none"&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;header id="main-header" class="panel sticky top-0 z-30 px-4 py-3 border-b border-slate-800"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="max-w-6xl mx-auto flex flex-col gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex flex-wrap items-center justify-between gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex items-center gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center font-extrabold text-white text-sm"&gt;AR&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;h1 class="font-extrabold text-base sm:text-lg text-white"&gt;PlanoAR Express&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;p class="text-xs text-slate-400"&gt;PDF + Modelo 3D Vinculado Automáticamente en QR&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="badge-sync" class="px-3 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>Listo para cargar archivos</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;nav class="grid grid-cols-3 gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button data-step="1" class="step-pill active px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 text-left flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-xs font-bold"&gt;1&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-xs font-bold truncate"&gt;Subir Plano PDF&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button data-step="2" class="step-pill px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 text-left flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-xs font-bold"&gt;2&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-xs font-bold truncate"&gt;Subir Modelo 3D&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button data-step="3" class="step-pill px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 text-left flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="w-5 h-5 rounded-full bg-white/15 flex items-center justify-center text-xs font-bold"&gt;3&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-xs font-bold truncate"&gt;Descargar PDF con QR&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/nav&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;main id="main-workspace" class="flex-1 max-w-6xl w-full mx-auto p-4 sm:p-6 flex flex-col gap-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="toast-box" class="hidden rounded-xl bg-sky-950 border border-sky-400/50 px-4 py-3 text-xs sm:text-sm text-sky-100 flex items-center justify-between"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;span id="toast-text"&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button onclick="this.parentElement.classList.add('hidden')" class="font-bold"&gt;✕&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- PASO 1: PLANO PDF --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;section id="step-1" class="step-panel panel rounded-3xl p-5 sm:p-7 flex flex-col gap-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex flex-wrap items-center justify-between gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-xs font-bold uppercase text-sky-400"&gt;Paso 1 de 3&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h2 class="text-xl font-extrabold text-white"&gt;Sube el plano en PDF o Imagen&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button id="btn-demo-pdf" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-sky-300"&gt;Usar plano ejemplo&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="grid grid-cols-1 lg:grid-cols-12 gap-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="lg:col-span-5 flex flex-col gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="flex-1 cursor-pointer rounded-2xl border-2 border-dashed border-slate-700 hover:border-sky-400 bg-slate-950 p-6 text-center flex flex-col items-center justify-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-3xl"&gt;📄&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-sm font-bold text-white"&gt;Seleccionar PDF o Imagen del plano&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-xs text-slate-400"&gt;.PDF · .PNG · .JPG&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input id="input-blueprint" type="file" accept=".pdf,application/pdf,image/*" class="hidden" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 text-xs"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-slate-400"&gt;Archivo cargado:&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div id="lbl-bp-name" class="font-bold text-white truncate"&gt;Plano_Ejemplo.pdf&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div id="pdf-pages-wrap" class="hidden items-center justify-between pt-2 mt-2 border-t border-slate-800"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span&gt;Página:&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;select id="pdf-page-select" class="bg-slate-800 rounded px-2 py-1 text-white"&gt;&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="lg:col-span-7 rounded-2xl bg-slate-950 border border-slate-800 p-3 flex items-center justify-center min-h-[260px]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;canvas id="bp-preview-canvas" class="max-w-full max-h-[280px] rounded bg-white"&gt;&lt;/canvas&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex justify-end"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button data-next="2" class="px-5 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm"&gt;Siguiente: Modelo 3D →&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- PASO 2: MODELO 3D --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;section id="step-2" class="step-panel hidden panel rounded-3xl p-5 sm:p-7 flex flex-col gap-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex flex-wrap items-center justify-between gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-xs font-bold uppercase text-indigo-400"&gt;Paso 2 de 3&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h2 class="text-xl font-extrabold text-white"&gt;Sube el modelo 3D (Se vincula solo al QR)&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p class="text-xs text-slate-400 mt-1"&gt;Exporta desde Fusion 360 como &lt;span class="mono text-sky-300"&gt;.3MF&lt;/span&gt;, &lt;span class="mono text-sky-300"&gt;.GLB&lt;/span&gt; o &lt;span class="mono text-sky-300"&gt;.OBJ&lt;/span&gt;. Se empaqueta automáticamente para abrir directo al escanear el QR.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="grid grid-cols-1 lg:grid-cols-12 gap-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="lg:col-span-5 flex flex-col gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;label class="cursor-pointer rounded-2xl border-2 border-dashed border-slate-700 hover:border-indigo-400 bg-slate-950 p-6 text-center flex flex-col items-center justify-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-3xl"&gt;🧊&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-sm font-bold text-white"&gt;Subir archivo 3D&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="text-xs text-slate-400"&gt;.3MF · .GLB · .GLTF · .OBJ + .MTL&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input id="input-model" type="file" multiple accept=".3mf,.glb,.gltf,.obj,.mtl,.png,.jpg,.jpeg" class="hidden" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/label&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 flex flex-col gap-3 text-xs"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="flex justify-between gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span class="text-slate-400"&gt;Pieza:&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;span id="lbl-model-name" class="font-bold text-white truncate"&gt;Pieza_Demo.glb&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div id="lbl-model-stats" class="mono text-[11px] text-emerald-300 bg-emerald-950/50 border border-emerald-500/30 p-2.5 rounded-lg"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>✅ Modelo listo y vinculado al QR.</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="flex gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button id="btn-flip-zup" class="flex-1 py-2 rounded-xl bg-slate-800 border border-slate-700 font-bold"&gt;Voltear Z-Up&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button id="btn-reset-3d" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 font-bold"&gt;Centrar&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="flex justify-between mb-1"&gt;&lt;span&gt;Escala en AR&lt;/span&gt;&lt;span id="val-3d-scale" class="mono text-sky-300"&gt;1.00x&lt;/span&gt;&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="rng-3d-scale" type="range" min="0.2" max="4" step="0.05" value="1" class="w-full" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;label class="flex justify-between mb-1"&gt;&lt;span&gt;Rotación&lt;/span&gt;&lt;span id="val-3d-rot" class="mono text-sky-300"&gt;0°&lt;/span&gt;&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;input id="rng-3d-rot" type="range" min="-180" max="180" step="5" value="0" class="w-full" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="lg:col-span-7"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div id="viewer-3d-box" class="relative min-h-[310px] h-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex justify-between"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button data-prev="1" class="px-4 py-2.5 rounded-xl bg-slate-800 font-bold text-sm"&gt;← Anterior&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button data-next="3" class="px-5 py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm"&gt;Siguiente: Generar PDF →&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- PASO 3: PDF Y QR --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;section id="step-3" class="step-panel hidden panel rounded-3xl p-5 sm:p-7 flex flex-col gap-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex flex-wrap items-center justify-between gap-3"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;span class="text-xs font-bold uppercase text-emerald-400"&gt;Paso 3 de 3&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;h2 class="text-xl font-extrabold text-white"&gt;Descarga tu PDF o escanea el QR directo&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;p class="text-xs text-slate-400 mt-1"&gt;Arrastra el &lt;strong class="text-amber-300"&gt;Ancla 6×6&lt;/strong&gt; y el &lt;strong class="text-sky-300"&gt;QR&lt;/strong&gt; a una esquina libre. Al escanear el QR en el celular se abrirá solo.&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="flex flex-wrap gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button id="btn-export-pdf" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm"&gt;📄 Descargar PDF&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button id="btn-print-sheet" class="px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-600 font-bold text-xs sm:text-sm"&gt;🖨️ Imprimir&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;button id="btn-launch-sim" class="px-4 py-2.5 rounded-xl bg-indigo-600 font-bold text-xs sm:text-sm"&gt;🖥️ Probar AR&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="grid grid-cols-1 lg:grid-cols-12 gap-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="print-area" class="lg:col-span-8 rounded-2xl bg-slate-950 border border-slate-800 p-3 flex items-center justify-center min-h-[340px]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;canvas id="sheet-canvas" class="max-w-full max-h-[500px] rounded bg-white cursor-grab"&gt;&lt;/canvas&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="lg:col-span-4 flex flex-col gap-3 text-xs"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="rounded-2xl bg-slate-900 border border-amber-400/30 p-4 flex flex-col gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="font-extrabold text-amber-300"&gt;1. Ancla AR 6×6 (donde sale el 3D)&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input id="rng-anchor-size" type="range" min="11" max="26" value="16" class="w-full" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="grid grid-cols-2 gap-1.5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button data-preset-anchor="bl" class="py-1.5 rounded bg-slate-800 font-semibold"&gt;Abajo Izq&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button data-preset-anchor="br" class="py-1.5 rounded bg-slate-800 font-semibold"&gt;Abajo Der&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button data-preset-anchor="tl" class="py-1.5 rounded bg-slate-800 font-semibold"&gt;Arriba Izq&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>&lt;button data-preset-anchor="c" class="py-1.5 rounded bg-slate-800 font-semibold"&gt;Centro&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="rounded-2xl bg-slate-900 border border-sky-400/30 p-4 flex flex-col gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div class="font-extrabold text-sky-300"&gt;2. Código QR Automático&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;input id="rng-qr-size" type="range" min="11" max="24" value="15" class="w-full" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;div id="lbl-qr-health" class="p-2.5 rounded-xl bg-emerald-950/60 border border-emerald-500/30 text-emerald-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>✅ QR listo para escanear.</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;button id="btn-copy-qr-url" class="py-2 rounded-xl bg-sky-600/80 hover:bg-sky-500 text-white font-bold"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Copiar enlace del QR</p>
+<p class="p1"><span class="Apple-converted-space">            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex justify-start"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button data-prev="2" class="px-4 py-2.5 rounded-xl bg-slate-800 font-bold text-sm"&gt;← Anterior&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/main&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- PANTALLA AUTOMÁTICA EN EL CELULAR AL ESCANEAR QR --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="student-landing" class="hidden fixed inset-0 z-40 bg-slate-950 flex flex-col items-center justify-center p-6 text-center gap-5"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-sky-400 to-indigo-600 flex items-center justify-center text-3xl"&gt;🧊&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="max-w-sm flex flex-col gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h2 class="text-2xl font-extrabold text-white"&gt;PlanoAR Express&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;p id="student-status-msg" class="text-sm text-slate-300"&gt;Cargando modelo 3D del plano...&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;button id="btn-student-start-ar" disabled class="w-full max-w-xs py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-600 disabled:opacity-40 text-white font-extrabold text-base shadow-xl"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>📷 Abrir Cámara y Apuntar al Plano</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- CÁMARA AR --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="ar-overlay-view" class="hidden fixed inset-0 z-50 bg-black flex flex-col"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;video id="ar-video" playsinline autoplay muted class="absolute inset-0 w-full h-full object-cover"&gt;&lt;/video&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;canvas id="ar-sim-canvas" class="hidden absolute inset-0 w-full h-full object-cover"&gt;&lt;/canvas&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;canvas id="ar-detect-canvas" class="hidden"&gt;&lt;/canvas&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="ar-3d-layer" class="absolute inset-0 w-full h-full touch-none"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="relative z-10 p-3 flex items-center justify-between gap-2 bg-gradient-to-b from-black/80 to-transparent"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="btn-exit-ar" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold"&gt;✕ Salir&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="ar-status-pill" class="px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-bold"&gt;Enfoca el Ancla AR 6×6&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="btn-toggle-lock" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-sky-300"&gt;Fijar: OFF&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="relative z-10 mt-auto p-3 bg-gradient-to-t from-black/90 to-transparent flex flex-col gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="flex justify-between text-[11px] text-slate-300"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;span&gt;1 dedo: Girar · 2 dedos: Zoom&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button id="btn-reset-ar-pose" class="text-sky-400 font-bold underline"&gt;Centrar&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="grid grid-cols-3 gap-2 bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5 text-[11px]"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;&lt;span class="text-slate-400 block"&gt;Mover X&lt;/span&gt;&lt;input id="ar-move-x" type="range" min="-2.5" max="2.5" step="0.05" value="0" class="w-full" /&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;&lt;span class="text-slate-400 block"&gt;Mover Y&lt;/span&gt;&lt;input id="ar-move-y" type="range" min="-2.5" max="2.5" step="0.05" value="0" class="w-full" /&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;&lt;span class="text-slate-400 block"&gt;Escala&lt;/span&gt;&lt;input id="ar-scale-val" type="range" min="0.2" max="4" step="0.05" value="1" class="w-full" /&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = '';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const ANCHOR_MATRIX = [</p>
+<p class="p1"><span class="Apple-converted-space">      </span>[1,0,1,1,0,1],[0,1,0,0,1,0],[1,1,0,1,0,0],</p>
+<p class="p1"><span class="Apple-converted-space">      </span>[0,0,1,1,1,0],[1,0,0,0,1,1],[0,1,1,0,0,0]</p>
+<p class="p1"><span class="Apple-converted-space">    </span>];</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const ANCHOR_ROTATIONS = (() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const rot = (m) =&gt; m.map((_, r) =&gt; m.map((__, c) =&gt; m[m.length - 1 - c][r]));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const list = [ANCHOR_MATRIX];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 0; i &lt; 3; i++) list.push(rot(list[list.length - 1]));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return list;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>})();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const app = {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>step: 1, blueprintImg: null, blueprintName: 'Plano_Ejemplo.pdf', pdfDoc: null,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>anchor: { x: 0.15, y: 0.80, size: 0.16 }, qr: { x: 0.86, y: 0.18, size: 0.15 },</p>
+<p class="p1"><span class="Apple-converted-space">      </span>draggingCode: null, modelScale: 1, modelRotZ: 0, zUp: false,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>embeddedPayload: '', remoteModelUrl: '',</p>
+<p class="p1"><span class="Apple-converted-space">      </span>arOpen: false, arLocked: false, arSim: false, arFound: false, arLostFrames: 0,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>arPos: { x: 0.5, y: 0.55, pxSize: 130 }, pose: { x: 0, y: 0, yaw: 0, pitch: 0.35, scale: 1 }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function notify(msg) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const box = document.getElementById('toast-box');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('toast-text').textContent = msg;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box.classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>clearTimeout(box._t);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box._t = setTimeout(() =&gt; box.classList.add('hidden'), 4500);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function goToStep(n) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>app.step = n;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.querySelectorAll('.step-panel').forEach((el, i) =&gt; el.classList.toggle('hidden', i + 1 !== n));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.querySelectorAll('.step-pill').forEach((p, i) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>p.classList.remove('active', 'done');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (i + 1 === n) p.classList.add('active');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>else if (i + 1 &lt; n) p.classList.add('done');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (n === 2 &amp;&amp; previewRenderer) resizePreview3D();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (n === 3) renderSheet();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.querySelectorAll('[data-step]').forEach(b =&gt; b.addEventListener('click', () =&gt; goToStep(+b.dataset.step)));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.querySelectorAll('[data-next]').forEach(b =&gt; b.addEventListener('click', () =&gt; goToStep(+b.dataset.next)));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.querySelectorAll('[data-prev]').forEach(b =&gt; b.addEventListener('click', () =&gt; goToStep(+b.dataset.prev)));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function serializeGroupCompact(group, stepStride = 1) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const meshes = [];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>group.updateMatrixWorld(true);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>group.traverse((n) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!n.isMesh || !n.geometry) return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const pos = n.geometry.attributes.position;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!pos) return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const idx = n.geometry.index;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const mat = Array.isArray(n.material) ? n.material[0] : n.material;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const color = mat &amp;&amp; mat.color ? mat.color.getHex() : 0x38bdf8;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const m4 = n.matrixWorld;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const vTmp = new THREE.Vector3();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const triCount = idx ? Math.floor(idx.count / 3) : Math.floor(pos.count / 3);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const vertsList = [];</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let t = 0; t &lt; triCount; t += stepStride) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>for (let k = 0; k &lt; 3; k++) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const vi = idx ? idx.getX(t * 3 + k) : (t * 3 + k);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>vTmp.fromBufferAttribute(pos, vi).applyMatrix4(m4);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>vertsList.push(</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Math.max(-32767, Math.min(32767, Math.round(vTmp.x * 1500))),</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Math.max(-32767, Math.min(32767, Math.round(vTmp.y * 1500))),</p>
+<p class="p1"><span class="Apple-converted-space">              </span>Math.max(-32767, Math.min(32767, Math.round(vTmp.z * 1500)))</p>
+<p class="p1"><span class="Apple-converted-space">            </span>);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (vertsList.length) meshes.push({ color, qVerts: new Int16Array(vertsList) });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>let totalBytes = 2;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>meshes.forEach(m =&gt; { totalBytes += 8 + m.qVerts.byteLength; });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const buf = new ArrayBuffer(totalBytes);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const dv = new DataView(buf);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let off = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>dv.setUint16(off, meshes.length, true); off += 2;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>meshes.forEach(m =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dv.setUint32(off, m.color, true); off += 4;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>dv.setUint32(off, m.qVerts.length / 3, true); off += 4;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>new Uint8Array(buf, off, m.qVerts.byteLength).set(new Uint8Array(m.qVerts.buffer));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>off += m.qVerts.byteLength;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return new Uint8Array(buf);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function deserializeGroupCompact(uint8) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const dv = new DataView(uint8.buffer, uint8.byteOffset, uint8.byteLength);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let off = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const numMeshes = dv.getUint16(off, true); off += 2;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const grp = new THREE.Group();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let m = 0; m &lt; numMeshes; m++) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const color = dv.getUint32(off, true); off += 4;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const vCount = dv.getUint32(off, true); off += 4;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const verts = new Float32Array(vCount * 3);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let i = 0; i &lt; vCount * 3; i++) { verts[i] = dv.getInt16(off, true) / 1500; off += 2; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const geo = new THREE.BufferGeometry();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>geo.setAttribute('position', new THREE.BufferAttribute(verts, 3));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>geo.computeVertexNormals();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>grp.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color, metalness: 0.3, roughness: 0.45, side: THREE.DoubleSide })));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return grp;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function deflateBytes(u8) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (typeof CompressionStream === 'undefined') return u8;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const cs = new CompressionStream('deflate-raw');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const w = cs.writable.getWriter(); w.write(u8); w.close();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return new Uint8Array(await new Response(cs.readable).arrayBuffer());</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function inflateBytes(u8) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (typeof DecompressionStream === 'undefined') return u8;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const ds = new DecompressionStream('deflate-raw');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const w = ds.writable.getWriter(); w.write(u8); w.close();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return new Uint8Array(await new Response(ds.readable).arrayBuffer());</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function toBase64Url(bytes) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let b = ''; for (let i = 0; i &lt; bytes.length; i++) b += String.fromCharCode(bytes[i]);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function fromBase64Url(s) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const bin = atob(s.replace(/-/g, '+').replace(/_/g, '/'));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const out = new Uint8Array(bin.length);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 0; i &lt; bin.length; i++) out[i] = bin.charCodeAt(i);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return out;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function autoUploadCloud(bytes) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const blob = new Blob([bytes], { type: 'application/octet-stream' });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const fd1 = new FormData();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>fd1.append('reqtype', 'fileupload'); fd1.append('time', '72h'); fd1.append('fileToUpload', blob, 'pieza.binz');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const r1 = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', { method: 'POST', body: fd1 });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const u1 = (await r1.text()).trim();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (u1.startsWith('https://')) return u1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch (_) {}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const fd2 = new FormData();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>fd2.append('file', blob, 'pieza.binz');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const r2 = await fetch('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: fd2 });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const j2 = await r2.json();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const raw = j2?.data?.url;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (raw &amp;&amp; raw.startsWith('http')) return raw.replace('http://', 'https://').replace('tmpfiles.org/', 'tmpfiles.org/dl/');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch (_) {}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const fd3 = new FormData();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>fd3.append('reqtype', 'fileupload'); fd3.append('fileToUpload', blob, 'pieza.binz');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const r3 = await fetch('https://catbox.moe/user/api.php', { method: 'POST', body: fd3 });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const u3 = (await r3.text()).trim();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (u3.startsWith('https://')) return u3;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch (_) {}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function getAppURL() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const base = window.location.href.split('?')[0];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const p = new URLSearchParams({ ar: '1', sc: app.modelScale.toFixed(2), rz: Math.round(app.modelRotZ), ax: app.anchor.x.toFixed(2), ay: app.anchor.y.toFixed(2) });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (app.remoteModelUrl) p.set('u', app.remoteModelUrl);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>else if (app.embeddedPayload) p.set('d', app.embeddedPayload);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return `${base}?${p.toString()}`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function buildRealQRGrid(text) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const qr = qrcode(0, 'L');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>qr.addData(text); qr.make();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const n = qr.getModuleCount();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return Array.from({ length: n }, (_, r) =&gt; Array.from({ length: n }, (_, c) =&gt; qr.isDark(r, c) ? 1 : 0));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch (_) { return null; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function defaultSheet() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const c = document.createElement('canvas'); c.width = 1600; c.height = 1120;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const ctx = c.getContext('2d');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeRect(36, 36, c.width - 72, c.height - 72);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 3; ctx.strokeRect(260, 200, 420, 280);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>ctx.beginPath(); ctx.arc(470, 340, 85, 0, Math.PI * 2); ctx.stroke();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return c;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const sheetCanvas = document.getElementById('sheet-canvas');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const sheetCtx = sheetCanvas.getContext('2d');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let lastLayout = null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function renderSheet() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const src = app.blueprintImg || defaultSheet();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sheetCanvas.width = src.width || 1600; sheetCanvas.height = src.height || 1120;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sheetCtx.fillStyle = '#fff'; sheetCtx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sheetCtx.drawImage(src, 0, 0, sheetCanvas.width, sheetCanvas.height);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const minSide = Math.min(sheetCanvas.width, sheetCanvas.height);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const aSize = minSide * app.anchor.size;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const ax = sheetCanvas.width * app.anchor.x, ay = sheetCanvas.height * app.anchor.y;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const pad = aSize * 0.2, boxW = aSize + pad * 2, boxH = aSize + pad * 2 + 22;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>sheetCtx.fillStyle = '#fff'; sheetCtx.fillRect(ax - boxW / 2, ay - boxH / 2, boxW, boxH);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sheetCtx.strokeStyle = '#f59e0b'; sheetCtx.lineWidth = 3; sheetCtx.strokeRect(ax - boxW / 2, ay - boxH / 2, boxW, boxH);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const topY = ay - boxH / 2 + pad;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sheetCtx.fillStyle = '#000'; sheetCtx.fillRect(ax - aSize / 2, topY, aSize, aSize);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const cell = aSize / 8;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let r = 0; r &lt; 6; r++) for (let c = 0; c &lt; 6; c++) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>sheetCtx.fillStyle = ANCHOR_MATRIX[r][c] ? '#fff' : '#000';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>sheetCtx.fillRect(ax - aSize / 2 + (c + 1) * cell, topY + (r + 1) * cell, cell + 0.5, cell + 0.5);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sheetCtx.fillStyle = '#0f172a'; sheetCtx.font = 'bold 13px monospace'; sheetCtx.textAlign = 'center';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sheetCtx.fillText('ANCLA AR 6x6', ax, ay + boxH / 2 - 5);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const qSize = Math.max(160, minSide * app.qr.size);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const qx = sheetCanvas.width * app.qr.x, qy = sheetCanvas.height * app.qr.y;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const qPad = 18, qw = qSize + qPad * 2, qh = qSize + qPad * 2 + 22;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sheetCtx.fillStyle = '#fff'; sheetCtx.fillRect(qx - qw / 2, qy - qh / 2, qw, qh);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sheetCtx.strokeStyle = '#0284c7'; sheetCtx.lineWidth = 3; sheetCtx.strokeRect(qx - qw / 2, qy - qh / 2, qw, qh);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const grid = buildRealQRGrid(getAppURL());</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (grid) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const qc = qSize / grid.length;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let r = 0; r &lt; grid.length; r++) for (let c = 0; c &lt; grid.length; c++) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>sheetCtx.fillStyle = grid[r][c] ? '#000' : '#fff';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>sheetCtx.fillRect(qx - qSize / 2 + c * qc, qy - qh / 2 + qPad + r * qc, qc + 0.4, qc + 0.4);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sheetCtx.fillStyle = '#0284c7'; sheetCtx.font = 'bold 13px monospace';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sheetCtx.fillText('ESCANEAR 3D', qx, qy + qh / 2 - 5);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>lastLayout = { ab: { x: ax, y: ay, w: boxW, h: boxH }, qb: { x: qx, y: qy, w: qw, h: qh } };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>sheetCanvas.addEventListener('pointerdown', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!lastLayout) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const r = sheetCanvas.getBoundingClientRect();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const x = ((e.clientX - r.left) / r.width) * sheetCanvas.width, y = ((e.clientY - r.top) / r.height) * sheetCanvas.height;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (Math.abs(x - lastLayout.ab.x) &lt; lastLayout.ab.w * 0.6 &amp;&amp; Math.abs(y - lastLayout.ab.y) &lt; lastLayout.ab.h * 0.6) app.draggingCode = 'a';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>else if (Math.abs(x - lastLayout.qb.x) &lt; lastLayout.qb.w * 0.6 &amp;&amp; Math.abs(y - lastLayout.qb.y) &lt; lastLayout.qb.h * 0.6) app.draggingCode = 'q';</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('pointermove', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!app.draggingCode) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const r = sheetCanvas.getBoundingClientRect();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const nx = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const ny = Math.max(0.10, Math.min(0.90, (e.clientY - r.top) / r.height));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (app.draggingCode === 'a') { app.anchor.x = nx; app.anchor.y = ny; } else { app.qr.x = nx; app.qr.y = ny; }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderSheet();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('pointerup', () =&gt; { app.draggingCode = null; });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function renderPdfPage(num) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const page = await app.pdfDoc.getPage(num);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const vp0 = page.getViewport({ scale: 1 });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const vp = page.getViewport({ scale: Math.min(2.4, 1800 / Math.max(vp0.width, vp0.height)) });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const off = document.createElement('canvas'); off.width = vp.width; off.height = vp.height;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const ctx = off.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, off.width, off.height);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>await page.render({ canvasContext: ctx, viewport: vp }).promise;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>app.blueprintImg = off;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const prev = document.getElementById('bp-preview-canvas');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>prev.width = off.width; prev.height = off.height; prev.getContext('2d').drawImage(off, 0, 0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderSheet();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('input-blueprint').addEventListener('change', async (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const f = e.target.files[0]; if (!f) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>app.blueprintName = f.name; document.getElementById('lbl-bp-name').textContent = f.name;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (f.name.toLowerCase().endsWith('.pdf')) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>app.pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()), disableWorker: true }).promise;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const sel = document.getElementById('pdf-page-select'); sel.innerHTML = '';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for (let i = 1; i &lt;= app.pdfDoc.numPages; i++) sel.innerHTML += `&lt;option value="${i}"&gt;Página ${i}&lt;/option&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('pdf-pages-wrap').classList.toggle('hidden', app.pdfDoc.numPages &lt;= 1);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('pdf-pages-wrap').classList.add('flex');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>await renderPdfPage(1);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const img = new Image();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>img.onload = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>app.blueprintImg = img;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const prev = document.getElementById('bp-preview-canvas');</p>
+<p class="p1"><span class="Apple-converted-space">          </span>prev.width = img.width; prev.height = img.height; prev.getContext('2d').drawImage(img, 0, 0);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>renderSheet();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p1"><span class="Apple-converted-space">        </span>img.src = URL.createObjectURL(f);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>notify('Plano cargado.');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('pdf-page-select').addEventListener('change', (e) =&gt; renderPdfPage(+e.target.value));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btn-demo-pdf').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>app.blueprintImg = null;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const def = defaultSheet();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const prev = document.getElementById('bp-preview-canvas');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>prev.width = def.width; prev.height = def.height; prev.getContext('2d').drawImage(def, 0, 0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderSheet();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let previewScene, previewCam, previewRenderer, previewControls, previewGroup, arScene, arCam, arRenderer, arGroup, currentRaw;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function makeDemoModel() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const g = new THREE.Group();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const b = new THREE.Mesh(new THREE.BoxGeometry(2, 0.25, 1.5), new THREE.MeshStandardMaterial({ color: 0x334155 })); b.position.y = 0.125;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const c = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 1.4, 24), new THREE.MeshStandardMaterial({ color: 0x0ea5e9 })); c.rotation.z = Math.PI / 2; c.position.y = 0.85;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>g.add(b, c); return g;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function load3MFFile(file) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const zip = await JSZip.loadAsync(await file.arrayBuffer());</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const entries = Object.keys(zip.files).filter(k =&gt; k.toLowerCase().endsWith('.model'));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const palette = [0x38bdf8, 0xf59e0b, 0x10b981, 0x818cf8, 0xf43f5e];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let cIdx = 0; const root = new THREE.Group();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (const name of entries) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const doc = new DOMParser().parseFromString(await zip.file(name).async('string'), 'application/xml');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const mats = new Map();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>doc.querySelectorAll('basematerials, colorgroup').forEach(g =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>mats.set(g.getAttribute('id'), Array.from(g.children).map(el =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const hex = (el.getAttribute('displaycolor') || el.getAttribute('color') || '').replace('#', '');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return hex.length &gt;= 6 ? parseInt(hex.slice(0, 6), 16) : palette[cIdx++ % palette.length];</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const builders = new Map();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>doc.querySelectorAll('resources &gt; object').forEach(obj =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>builders.set(obj.getAttribute('id'), () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const grp = new THREE.Group();</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const mesh = obj.querySelector('mesh');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (mesh) {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>const verts = Array.from(mesh.querySelectorAll('vertices &gt; vertex')).map(v =&gt; [+v.getAttribute('x'), +v.getAttribute('y'), +v.getAttribute('z')]);</p>
+<p class="p1"><span class="Apple-converted-space">              </span>const pid = obj.getAttribute('pid'), pindex = +obj.getAttribute('pindex');</p>
+<p class="p1"><span class="Apple-converted-space">              </span>const pal = mats.get(pid);</p>
+<p class="p1"><span class="Apple-converted-space">              </span>const defColor = (pal &amp;&amp; pal[pindex] !== undefined) ? pal[pindex] : palette[cIdx++ % palette.length];</p>
+<p class="p1"><span class="Apple-converted-space">              </span>const byCol = new Map();</p>
+<p class="p1"><span class="Apple-converted-space">              </span>mesh.querySelectorAll('triangles &gt; triangle').forEach(t =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const v1 = +t.getAttribute('v1'), v2 = +t.getAttribute('v2'), v3 = +t.getAttribute('v3');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const tPal = mats.get(t.getAttribute('pid') || pid);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const p1 = +t.getAttribute('p1');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const col = (tPal &amp;&amp; tPal[p1] !== undefined) ? tPal[p1] : defColor;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (!byCol.has(col)) byCol.set(col, []);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>byCol.get(col).push(...verts[v1], ...verts[v2], ...verts[v3]);</p>
+<p class="p1"><span class="Apple-converted-space">              </span>});</p>
+<p class="p1"><span class="Apple-converted-space">              </span>byCol.forEach((arr, col) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const geo = new THREE.BufferGeometry();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>geo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));</p>
+<p class="p1"><span class="Apple-converted-space">                </span>geo.computeVertexNormals();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>grp.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, metalness: 0.3, roughness: 0.45, side: THREE.DoubleSide })));</p>
+<p class="p1"><span class="Apple-converted-space">              </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>obj.querySelectorAll('components &gt; component').forEach(c =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>const b = builders.get(c.getAttribute('objectid'));</p>
+<p class="p1"><span class="Apple-converted-space">              </span>if (b) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const child = b();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const nums = (c.getAttribute('transform') || '').trim().split(/\s+/).map(Number);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (nums.length === 12) child.applyMatrix4(new THREE.Matrix4().set(nums[0],nums[3],nums[6],nums[9],nums[1],nums[4],nums[7],nums[10],nums[2],nums[5],nums[8],nums[11],0,0,0,1));</p>
+<p class="p1"><span class="Apple-converted-space">                </span>grp.add(child);</p>
+<p class="p1"><span class="Apple-converted-space">              </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return grp;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const items = Array.from(doc.querySelectorAll('build &gt; item'));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (items.length) items.forEach(it =&gt; { const b = builders.get(it.getAttribute('objectid')); if (b) root.add(b()); });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>else builders.forEach(b =&gt; root.add(b()));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>root.rotation.x = -Math.PI / 2;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return root;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function prepareModel(raw) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>raw.updateMatrixWorld(true);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const box = new THREE.Box3().setFromObject(raw);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const center = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const s = 2.2 / (Math.max(size.x, size.y, size.z) || 1);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const wrap = new THREE.Group();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>raw.position.set(-center.x, -box.min.y, -center.z);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>wrap.add(raw); wrap.scale.setScalar(s);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>wrap.traverse(n =&gt; { if (n.isMesh) { if (!n.geometry.attributes.normal) n.geometry.computeVertexNormals(); n.material.side = THREE.DoubleSide; } });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return wrap;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function mountAndAutoLink(raw) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>currentRaw = raw;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const p1 = prepareModel(raw.clone()), p2 = prepareModel(raw.clone());</p>
+<p class="p1"><span class="Apple-converted-space">      </span>previewGroup.clear(); previewGroup.add(p1);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>arGroup.clear(); arGroup.add(p2);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const badge = document.getElementById('badge-sync');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const stats = document.getElementById('lbl-model-stats');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const qrHealth = document.getElementById('lbl-qr-health');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>badge.textContent = '⏳ Vinculando al QR...';</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (const stride of [1, 2, 4, 8]) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const comp = await deflateBytes(serializeGroupCompact(p1, stride));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const b64 = toBase64Url(comp);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (b64.length &lt;= 2200) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>app.embeddedPayload = b64; app.remoteModelUrl = '';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>badge.className = 'px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>badge.textContent = '✅ Incrustado en QR';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>stats.textContent = `✅ Modelo guardado directo en el QR (${(comp.length / 1024).toFixed(1)} KB).`;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (qrHealth) qrHealth.textContent = '✅ Modelo incrustado dentro del QR. Escanea directo con el celular.';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>renderSheet(); return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const fullComp = await deflateBytes(serializeGroupCompact(p1, 2));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const url = await autoUploadCloud(fullComp);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (url) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>app.remoteModelUrl = url; app.embeddedPayload = '';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>badge.className = 'px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>badge.textContent = '✅ Vinculado en Nube + QR';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>stats.textContent = `✅ Pieza vinculada automáticamente al QR (${(fullComp.length / 1024).toFixed(1)} KB).`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (qrHealth) qrHealth.textContent = '✅ Modelo vinculado en nube + QR. Escanea directo con el celular.';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>renderSheet();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>badge.textContent = '⚠️ Error de conexión';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>stats.textContent = '⚠️ No se pudo subir el modelo pesado. Intenta con una pieza más liviana.';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function resizePreview3D() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const box = document.getElementById('viewer-3d-box');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!box || !previewRenderer || !box.clientWidth) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>previewCam.aspect = box.clientWidth / box.clientHeight; previewCam.updateProjectionMatrix();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>previewRenderer.setSize(box.clientWidth, box.clientHeight);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function init3D() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const box = document.getElementById('viewer-3d-box');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>previewScene = new THREE.Scene();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>previewCam = new THREE.PerspectiveCamera(45, 1.4, 0.05, 200); previewCam.position.set(3.2, 2.5, 3.6);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>previewRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>box.appendChild(previewRenderer.domElement);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>previewControls = new THREE.OrbitControls(previewCam, previewRenderer.domElement);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>previewScene.add(new THREE.HemisphereLight(0xffffff, 0x475569, 1.6), new THREE.GridHelper(6, 12, 0x38bdf8, 0x1e293b));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>previewGroup = new THREE.Group(); previewScene.add(previewGroup);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>arScene = new THREE.Scene();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>arCam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.05, 200); arCam.position.set(0, 2.2, 4.8); arCam.lookAt(0, 0.5, 0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>arRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('ar-3d-layer').appendChild(arRenderer.domElement);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>arScene.add(new THREE.HemisphereLight(0xffffff, 0x475569, 1.6));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>arGroup = new THREE.Group(); arScene.add(arGroup);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>mountAndAutoLink(makeDemoModel());</p>
+<p class="p1"><span class="Apple-converted-space">      </span>(function loop() {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>requestAnimationFrame(loop);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!app.arOpen) { previewControls.update(); previewRenderer.render(previewScene, previewCam); }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>else { stepAR(); arRenderer.render(arScene, arCam); }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>})();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('input-model').addEventListener('change', async (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const files = Array.from(e.target.files || []); if (!files.length) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const f3mf = files.find(f =&gt; /\.3mf$/i.test(f.name));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const glb = files.find(f =&gt; /\.(glb|gltf)$/i.test(f.name));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const obj = files.find(f =&gt; /\.obj$/i.test(f.name));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const mtl = files.find(f =&gt; /\.mtl$/i.test(f.name));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (f3mf) { document.getElementById('lbl-model-name').textContent = f3mf.name; await mountAndAutoLink(await load3MFFile(f3mf)); }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>else if (glb) new THREE.GLTFLoader().load(URL.createObjectURL(glb), async g =&gt; { document.getElementById('lbl-model-name').textContent = glb.name; await mountAndAutoLink(g.scene); });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>else if (obj) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const loader = new THREE.OBJLoader();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (mtl) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>new THREE.MTLLoader().load(URL.createObjectURL(mtl), mats =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>mats.preload(); loader.setMaterials(mats);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>loader.load(URL.createObjectURL(obj), async o =&gt; { document.getElementById('lbl-model-name').textContent = obj.name; await mountAndAutoLink(o); });</p>
+<p class="p1"><span class="Apple-converted-space">          </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>loader.load(URL.createObjectURL(obj), async o =&gt; { document.getElementById('lbl-model-name').textContent = obj.name; await mountAndAutoLink(o); });</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('rng-3d-scale').addEventListener('input', e =&gt; { app.modelScale = +e.target.value; previewGroup.scale.setScalar(app.modelScale); document.getElementById('val-3d-scale').textContent = app.modelScale.toFixed(2) + 'x'; renderSheet(); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('rng-3d-rot').addEventListener('input', e =&gt; { app.modelRotZ = +e.target.value; previewGroup.rotation.y = THREE.MathUtils.degToRad(app.modelRotZ); document.getElementById('val-3d-rot').textContent = app.modelRotZ + '°'; renderSheet(); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btn-flip-zup').addEventListener('click', () =&gt; { app.zUp = !app.zUp; previewGroup.rotation.x = app.zUp ? -Math.PI / 2 : 0; });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btn-reset-3d').addEventListener('click', () =&gt; { app.modelScale = 1; app.modelRotZ = 0; app.zUp = false; previewGroup.scale.setScalar(1); previewGroup.rotation.set(0,0,0); renderSheet(); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('rng-anchor-size').addEventListener('input', e =&gt; { app.anchor.size = e.target.value / 100; renderSheet(); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('rng-qr-size').addEventListener('input', e =&gt; { app.qr.size = e.target.value / 100; renderSheet(); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.querySelectorAll('[data-preset-anchor]').forEach(b =&gt; b.addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const p = { bl:[0.15,0.80], br:[0.85,0.80], tl:[0.15,0.20], c:[0.50,0.52] }[b.dataset.presetAnchor];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>app.anchor.x = p[0]; app.anchor.y = p[1]; renderSheet();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btn-export-pdf').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderSheet();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const { jsPDF } = window.jspdf;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const pdf = new jsPDF({ orientation: sheetCanvas.width &gt;= sheetCanvas.height ? 'landscape' : 'portrait', unit: 'mm', format: 'a4' });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pdf.addImage(sheetCanvas.toDataURL('image/png'), 'PNG', 5, 5, pdf.internal.pageSize.getWidth() - 10, pdf.internal.pageSize.getHeight() - 10);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>pdf.save(`PlanoAR_${app.blueprintName.replace(/\.[^.]+$/, '')}.pdf`);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btn-print-sheet').addEventListener('click', () =&gt; { renderSheet(); window.print(); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btn-copy-qr-url').addEventListener('click', () =&gt; { navigator.clipboard?.writeText(getAppURL()); notify('Enlace QR copiado.'); });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btn-launch-sim').addEventListener('click', () =&gt; openAR(true));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const videoEl = document.getElementById('ar-video'), simCanvas = document.getElementById('ar-sim-canvas'), detectCanvas = document.getElementById('ar-detect-canvas');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const detectCtx = detectCanvas.getContext('2d', { willReadFrequently: true });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let camStream = null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>async function openAR(sim) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderSheet(); app.arOpen = true; app.arSim = !!sim;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>document.getElementById('ar-overlay-view').classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>arRenderer.setSize(window.innerWidth, window.innerHeight);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (app.arSim) { videoEl.classList.add('hidden'); simCanvas.classList.remove('hidden'); }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });</p>
+<p class="p1"><span class="Apple-converted-space">          </span>videoEl.srcObject = camStream; videoEl.classList.remove('hidden'); simCanvas.classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} catch (_) { app.arSim = true; videoEl.classList.add('hidden'); simCanvas.classList.remove('hidden'); }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btn-exit-ar').addEventListener('click', () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>app.arOpen = false; document.getElementById('ar-overlay-view').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (camStream) { camStream.getTracks().forEach(t =&gt; t.stop()); camStream = null; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btn-toggle-lock').addEventListener('click', e =&gt; { app.arLocked = !app.arLocked; e.target.textContent = app.arLocked ? 'Fijar: ON' : 'Fijar: OFF'; });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function findAnchor(el, sw, sh) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!sw || !sh) return { found: false };</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const w = 200, h = Math.round((sh / sw) * w);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>detectCanvas.width = w; detectCanvas.height = h; detectCtx.drawImage(el, 0, 0, w, h);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const data = detectCtx.getImageData(0, 0, w, h).data, gray = new Uint8Array(w * h);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let sum = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 0, j = 0; i &lt; data.length; i += 4, j++) { const g = (data[i]*77 + data[i+1]*150 + data[i+2]*29) &gt;&gt; 8; gray[j] = g; sum += g; }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const thr = Math.max(45, Math.min(145, (sum / gray.length) * 0.68));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const mask = new Uint8Array(w * h), vis = new Uint8Array(w * h), qx = new Int32Array(w * h), qy = new Int32Array(w * h);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let i = 0; i &lt; gray.length; i++) if (gray[i] &lt; thr) mask[i] = 1;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>for (let y0 = 2; y0 &lt; h - 2; y0 += 2) for (let x0 = 2; x0 &lt; w - 2; x0 += 2) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const idx0 = y0 * w + x0; if (!mask[idx0] || vis[idx0]) continue;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let head = 0, tail = 0; qx[tail] = x0; qy[tail] = y0; tail++; vis[idx0] = 1;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let minX = x0, maxX = x0, minY = y0, maxY = y0, area = 0;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>while (head &lt; tail) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const cx = qx[head], cy = qy[head]; head++; area++;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (cx &lt; minX) minX = cx; if (cx &gt; maxX) maxX = cx; if (cy &lt; minY) minY = cy; if (cy &gt; maxY) maxY = cy;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (area &gt; 4000) break;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>[[2,0],[-2,0],[0,2],[0,-2]].forEach(([dx, dy]) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const nx = cx + dx, ny = cy + dy;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (nx &gt;= 2 &amp;&amp; nx &lt; w - 2 &amp;&amp; ny &gt;= 2 &amp;&amp; ny &lt; h - 2 &amp;&amp; mask[ny*w+nx] &amp;&amp; !vis[ny*w+nx]) { vis[ny*w+nx] = 1; qx[tail] = nx; qy[tail] = ny; tail++; }</p>
+<p class="p1"><span class="Apple-converted-space">          </span>});</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const bw = maxX - minX + 1, bh = maxY - minY + 1;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (bw &gt;= 14 &amp;&amp; bh &gt;= 14 &amp;&amp; bw/bh &gt; 0.6 &amp;&amp; bw/bh &lt; 1.6) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const cw = bw / 8, ch = bh / 8;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>let minV = 255, maxV = 0;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const vals = Array.from({ length: 6 }, (_, r) =&gt; Array.from({ length: 6 }, (_, c) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const v = gray[Math.floor(minY + (r + 1.5)*ch)*w + Math.floor(minX + (c + 1.5)*cw)];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (v &lt; minV) minV = v; if (v &gt; maxV) maxV = v; return v;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}));</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (maxV - minV &gt; 28) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const mid = (minV + maxV) * 0.5;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const bits = vals.map(row =&gt; row.map(v =&gt; v &gt;= mid ? 1 : 0));</p>
+<p class="p1"><span class="Apple-converted-space">            </span>for (const rotMat of ANCHOR_ROTATIONS) {</p>
+<p class="p1"><span class="Apple-converted-space">              </span>let m = 0; for (let r = 0; r &lt; 6; r++) for (let c = 0; c &lt; 6; c++) if (bits[r][c] === rotMat[r][c]) m++;</p>
+<p class="p1"><span class="Apple-converted-space">              </span>if (m &gt;= 20) return { found: true, nx: (minX + bw*0.5)/w, ny: (minY + bh*0.5)/h, px: (bw/w)*window.innerWidth };</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return { found: false };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function stepAR() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const pill = document.getElementById('ar-status-pill');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (app.arSim) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>simCanvas.width = window.innerWidth; simCanvas.height = window.innerHeight;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const ctx = simCanvas.getContext('2d'); ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, simCanvas.width, simCanvas.height);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const pw = Math.min(simCanvas.width * 0.88, 660), ph = pw * 0.7;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const px = (simCanvas.width - pw) / 2, py = (simCanvas.height - ph) / 2;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>ctx.drawImage(sheetCanvas, px, py, pw, ph);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>app.arFound = true; app.arPos = { x: (px + pw * app.anchor.x) / simCanvas.width, y: (py + ph * app.anchor.y) / simCanvas.height, pxSize: pw * app.anchor.size };</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (videoEl.readyState &gt;= 2 &amp;&amp; !app.arLocked) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const res = findAnchor(videoEl, videoEl.videoWidth, videoEl.videoHeight);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (res.found) { app.arFound = true; app.arLostFrames = 0; app.arPos.x += (res.nx - app.arPos.x)*0.35; app.arPos.y += (res.ny - app.arPos.y)*0.35; app.arPos.pxSize += (res.px - app.arPos.pxSize)*0.35; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>else if (++app.arLostFrames &gt; 18) app.arFound = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (app.arFound || app.arLocked) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>pill.textContent = '✅ Modelo 3D Activo'; arGroup.visible = true;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>arGroup.position.set((app.arPos.x - 0.5)*4 + app.pose.x, (0.55 - app.arPos.y)*3 + app.pose.y, 0);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>arGroup.scale.setScalar(Math.max(0.45, Math.min(2.2, app.arPos.pxSize / 130)) * app.modelScale * app.pose.scale);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>arGroup.rotation.set((app.zUp ? -Math.PI/2 : 0) + app.pose.pitch, THREE.MathUtils.degToRad(app.modelRotZ) + app.pose.yaw, 0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else { pill.textContent = 'Enfoca el Ancla AR 6×6'; arGroup.visible = false; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>(function setupGestures() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const layer = document.getElementById('ar-3d-layer');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>let down = false, lx = 0, ly = 0, pinch0 = 0, scale0 = 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>layer.addEventListener('pointerdown', (e) =&gt; { down = true; lx = e.clientX; ly = e.clientY; });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>window.addEventListener('pointermove', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!down || !app.arOpen) return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>app.pose.yaw += (e.clientX - lx) * 0.012;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>app.pose.pitch = Math.max(-0.8, Math.min(1.4, app.pose.pitch + (e.clientY - ly) * 0.01));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>lx = e.clientX; ly = e.clientY;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>window.addEventListener('pointerup', () =&gt; { down = false; });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>layer.addEventListener('touchstart', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (e.touches.length === 2) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>down = false;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>pinch0 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>scale0 = app.pose.scale;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}, { passive: true });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>layer.addEventListener('touchmove', (e) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (e.touches.length === 2 &amp;&amp; pinch0 &gt; 0) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>app.pose.scale = Math.max(0.2, Math.min(4.0, scale0 * (d / pinch0)));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}, { passive: true });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>})();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('ar-move-x').addEventListener('input', e =&gt; { app.pose.x = +e.target.value; });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('ar-move-y').addEventListener('input', e =&gt; { app.pose.y = +e.target.value; });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('ar-scale-val').addEventListener('input', e =&gt; { app.pose.scale = +e.target.value; });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.getElementById('btn-reset-ar-pose').addEventListener('click', () =&gt; { app.pose = { x:0, y:0, yaw:0, pitch:0.35, scale:1 }; });</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>window.addEventListener('DOMContentLoaded', async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const q = new URLSearchParams(window.location.search);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (q.has('sc')) app.modelScale = +q.get('sc') || 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (q.has('rz')) app.modelRotZ = +q.get('rz') || 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (q.has('ax')) app.anchor.x = +q.get('ax') || 0.15;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (q.has('ay')) app.anchor.y = +q.get('ay') || 0.80;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const def = defaultSheet();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const prev = document.getElementById('bp-preview-canvas');</p>
+<p class="p1"><span class="Apple-converted-space">      </span>prev.width = def.width; prev.height = def.height; prev.getContext('2d').drawImage(def, 0, 0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>renderSheet(); init3D();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (q.get('ar') === '1') {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('main-header').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('main-workspace').classList.add('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>document.getElementById('student-landing').classList.remove('hidden');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const btn = document.getElementById('btn-student-start-ar'), msg = document.getElementById('student-status-msg');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>let bytes = null;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (q.has('d')) bytes = await inflateBytes(fromBase64Url(q.get('d')));</p>
+<p class="p1"><span class="Apple-converted-space">          </span>else if (q.has('u')) bytes = await inflateBytes(new Uint8Array(await (await fetch(q.get('u'))).arrayBuffer()));</p>
+<p class="p1"><span class="Apple-converted-space">          </span>if (bytes) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const grp = deserializeGroupCompact(bytes);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>arGroup.clear(); arGroup.add(prepareModel(grp));</p>
+<p class="p1"><span class="Apple-converted-space">          </span>}</p>
+<p class="p1"><span class="Apple-converted-space">          </span>msg.textContent = '¡Modelo listo! Toca el botón y apunta al plano impreso.';</p>
+<p class="p1"><span class="Apple-converted-space">          </span>btn.disabled = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} catch (_) { msg.textContent = 'Listo para iniciar cámara.'; btn.disabled = false; }</p>
+<p class="p1"><span class="Apple-converted-space">        </span>btn.addEventListener('click', () =&gt; openAR(false));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
