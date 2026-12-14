@@ -558,12 +558,6 @@
       });
     }
 
-    function parseGLB(arrayBuffer) {
-      return new Promise((resolve, reject) => {
-        new THREE.GLTFLoader().parse(arrayBuffer, '', resolve, reject);
-      });
-    }
-
     async function convertUploadToGLBAndMount(raw, sourceName, offerDownload = true) {
       const badge = document.getElementById('badge-sync');
       const stats = document.getElementById('lbl-model-stats');
@@ -573,15 +567,15 @@
       stats.textContent = 'Convirtiendo geometría, colores y materiales a GLB…';
       try {
         const normalized = prepareModel(raw.clone());
-        const glbBuffer = await exportSceneToGLB(normalized);
+        let glbBuffer = await exportSceneToGLB(normalized);
         const glbBlob = new Blob([glbBuffer], { type: 'model/gltf-binary' });
+        glbBuffer = null;
         if (app.glbObjectUrl) URL.revokeObjectURL(app.glbObjectUrl);
         app.glbObjectUrl = URL.createObjectURL(glbBlob);
         app.glbOutputName = `${(sourceName || 'Pieza_Demo').replace(/\.[^.]+$/, '')}.glb`;
         document.getElementById('lbl-model-name').textContent = app.glbOutputName;
         if (offerDownload) downloadButton.classList.remove('hidden');
-        const converted = await parseGLB(glbBuffer);
-        const linked = await mountAndAutoLink(converted.scene);
+        const linked = await mountAndAutoLink(normalized);
         if (offerDownload) {
           const sizeKb = (glbBlob.size / 1024).toFixed(1);
           stats.textContent = linked
@@ -596,7 +590,7 @@
       }
     }
 
-    let previewScene, previewCam, previewRenderer, previewControls, previewGroup, arScene, arCam, arRenderer, arGroup, currentRaw;
+    let previewScene, previewCam, previewRenderer, previewControls, previewGroup, arScene, arCam, arRenderer, arGroup;
 
     function makeDemoModel() {
       const g = new THREE.Group();
@@ -625,7 +619,14 @@
             const grp = new THREE.Group();
             const mesh = obj.querySelector('mesh');
             if (mesh) {
-              const verts = Array.from(mesh.querySelectorAll('vertices > vertex')).map(v => [+v.getAttribute('x'), +v.getAttribute('y'), +v.getAttribute('z')]);
+              const vertexNodes = mesh.querySelectorAll('vertices > vertex');
+              const vertices = new Float32Array(vertexNodes.length * 3);
+              vertexNodes.forEach((v, i) => {
+                const off = i * 3;
+                vertices[off] = +v.getAttribute('x');
+                vertices[off + 1] = +v.getAttribute('y');
+                vertices[off + 2] = +v.getAttribute('z');
+              });
               const pid = obj.getAttribute('pid'), pindex = +obj.getAttribute('pindex');
               const pal = mats.get(pid);
               const defColor = (pal && pal[pindex] !== undefined) ? pal[pindex] : palette[cIdx++ % palette.length];
@@ -636,11 +637,18 @@
                 const p1 = +t.getAttribute('p1');
                 const col = (tPal && tPal[p1] !== undefined) ? tPal[p1] : defColor;
                 if (!byCol.has(col)) byCol.set(col, []);
-                byCol.get(col).push(...verts[v1], ...verts[v2], ...verts[v3]);
+                byCol.get(col).push(v1, v2, v3);
               });
-              byCol.forEach((arr, col) => {
+              byCol.forEach((indices, col) => {
+                const positions = new Float32Array(indices.length * 3);
+                for (let i = 0; i < indices.length; i++) {
+                  const src = indices[i] * 3, dst = i * 3;
+                  positions[dst] = vertices[src];
+                  positions[dst + 1] = vertices[src + 1];
+                  positions[dst + 2] = vertices[src + 2];
+                }
                 const geo = new THREE.BufferGeometry();
-                geo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+                geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
                 geo.computeVertexNormals();
                 grp.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, metalness: 0.3, roughness: 0.45, side: THREE.DoubleSide })));
               });
@@ -682,31 +690,44 @@
       return wrap;
     }
 
+    function disposeModelGroup(group) {
+      const geometries = new Set();
+      const materials = new Set();
+      group.traverse((node) => {
+        if (!node.isMesh) return;
+        if (node.geometry) geometries.add(node.geometry);
+        const list = Array.isArray(node.material) ? node.material : [node.material];
+        list.forEach(material => { if (material) materials.add(material); });
+      });
+      geometries.forEach(geometry => geometry.dispose());
+      materials.forEach(material => material.dispose());
+      group.clear();
+    }
+
     async function mountAndAutoLink(raw) {
-      currentRaw = raw;
-      const p1 = prepareModel(raw.clone()), p2 = prepareModel(raw.clone());
-      previewGroup.clear(); previewGroup.add(p1);
-      arGroup.clear(); arGroup.add(p2);
+      const p1 = raw;
+      const p2 = raw.clone();
+      disposeModelGroup(previewGroup);
+      disposeModelGroup(arGroup);
+      previewGroup.add(p1);
+      arGroup.add(p2);
 
       const badge = document.getElementById('badge-sync');
       const stats = document.getElementById('lbl-model-stats');
       const qrHealth = document.getElementById('lbl-qr-health');
       badge.textContent = '⏳ Vinculando al QR...';
 
-      for (const stride of [1, 2, 4, 8]) {
-        const comp = await deflateBytes(serializeGroupCompact(p1, stride));
-        const b64 = toBase64Url(comp);
-        if (b64.length <= 2200) {
-          app.embeddedPayload = b64; app.remoteModelUrl = '';
-          badge.className = 'px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold';
-          badge.textContent = '✅ Incrustado en QR';
-          stats.textContent = `✅ Modelo guardado directo en el QR (${(comp.length / 1024).toFixed(1)} KB).`;
-          if (qrHealth) qrHealth.textContent = '✅ Modelo incrustado dentro del QR. Escanea directo con el celular.';
-          renderSheet(); return true;
-        }
+      const fullComp = await deflateBytes(serializeGroupCompact(p1, 1));
+      const b64 = toBase64Url(fullComp);
+      if (b64.length <= 2200) {
+        app.embeddedPayload = b64; app.remoteModelUrl = '';
+        badge.className = 'px-3 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-xs font-bold';
+        badge.textContent = '✅ Incrustado en QR';
+        stats.textContent = `✅ Modelo guardado directo en el QR (${(fullComp.length / 1024).toFixed(1)} KB).`;
+        if (qrHealth) qrHealth.textContent = '✅ Modelo incrustado dentro del QR. Escanea directo con el celular.';
+        renderSheet(); return true;
       }
 
-      const fullComp = await deflateBytes(serializeGroupCompact(p1, 2));
       const url = await autoUploadCloud(fullComp);
       if (url) {
         app.remoteModelUrl = url; app.embeddedPayload = '';
@@ -734,7 +755,8 @@
       const box = document.getElementById('viewer-3d-box');
       previewScene = new THREE.Scene();
       previewCam = new THREE.PerspectiveCamera(45, 1.4, 0.05, 200); previewCam.position.set(3.2, 2.5, 3.6);
-      previewRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      previewRenderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'low-power' });
+      previewRenderer.setPixelRatio(1);
       box.appendChild(previewRenderer.domElement);
       previewControls = new THREE.OrbitControls(previewCam, previewRenderer.domElement);
       previewScene.add(new THREE.HemisphereLight(0xffffff, 0x475569, 1.6), new THREE.GridHelper(6, 12, 0x38bdf8, 0x1e293b));
@@ -742,14 +764,18 @@
 
       arScene = new THREE.Scene();
       arCam = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.05, 200); arCam.position.set(0, 2.2, 4.8); arCam.lookAt(0, 0.5, 0);
-      arRenderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      arRenderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'low-power' });
+      arRenderer.setPixelRatio(1);
       document.getElementById('ar-3d-layer').appendChild(arRenderer.domElement);
       arScene.add(new THREE.HemisphereLight(0xffffff, 0x475569, 1.6));
       arGroup = new THREE.Group(); arScene.add(arGroup);
 
       convertUploadToGLBAndMount(makeDemoModel(), 'Pieza_Demo.glb', false);
-      (function loop() {
+      let lastRenderTime = 0;
+      (function loop(time = 0) {
         requestAnimationFrame(loop);
+        if (time - lastRenderTime < 1000 / 30) return;
+        lastRenderTime = time;
         if (!app.arOpen) { previewControls.update(); previewRenderer.render(previewScene, previewCam); }
         else { stepAR(); arRenderer.render(arScene, arCam); }
       })();
